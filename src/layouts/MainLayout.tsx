@@ -8,7 +8,7 @@ function MainLayout() {
       <Sidebar/>
       <div className='min-w-0 flex flex-col flex-1'>
         <Header/>
-        <main>  
+        <main className='flex-1'>  
           <Outlet />
         </main>
       </div>
