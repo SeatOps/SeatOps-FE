@@ -7,6 +7,7 @@ import Reservation from '../pages/admin/Reservation';
 import LectureEdit from '../pages/admin/LectureEdit';
 import StudentsAll from '../pages/admin/StudentsAll';
 import StudentsApproval from '../pages/admin/StudentsApproval';
+import LoginPage from '../pages/login/LoginPage';
 
 export const router = createBrowserRouter([
   {
@@ -16,6 +17,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <Home />,
+      },
+      {
+        path: '/login',
+        element: <LoginPage/>
       },
       {
         path: 'admin',
