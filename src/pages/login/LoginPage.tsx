@@ -12,17 +12,11 @@ function LoginPage() {
             aria-label="계정 관련 링크"
             className="flex items-center justify-center gap-[8px] typo-ss-medium text-gray-60"
           >
-            <Link to="/idfind">
-              아이디 찾기
-            </Link>
+            <Link to="/idfind">아이디 찾기</Link>
             <span aria-hidden="true" className="h-[10.5px] w-px bg-gray-60" />
-            <Link to="/passwordfind">
-              비밀번호 찾기
-            </Link>
+            <Link to="/passwordfind">비밀번호 찾기</Link>
             <span aria-hidden="true" className="h-[10.5px] w-px bg-gray-60" />
-            <Link to="/signup">
-              회원가입
-            </Link>
+            <Link to="/signup">회원가입</Link>
           </nav>
         </div>
       </section>
