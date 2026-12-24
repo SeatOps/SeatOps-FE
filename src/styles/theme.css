@@ -1,0 +1,131 @@
+@theme {
+  --font-sans: 'Pretendard Variable', sans-serif;
+
+  /* Gray */
+  --color-gray-0: #ffffff;
+  --color-gray-10: #ececec;
+  --color-gray-30: #d8d8d8;
+  --color-gray-50: #a2a2a2;
+  --color-gray-60: #757575;
+  --color-gray-70: #4d4d4d;
+  --color-gray-80: #292929;
+  --color-gray-90: #0e0e0e;
+
+  /* Green */
+  --color-green-gray: #b0bec5;
+  --color-green-10: #cae8dd;
+  --color-green-50: #9ed0be;
+  --color-green-80: #01aeb0;
+
+  /* Primary Colors */
+  --color-blue: #2c8cff;
+  --color-red: #ff0000;
+}
+
+@utility typo-xl-semibold {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+@utility typo-llll-bold {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 120%;
+}
+
+@utility typo-llll-semibold {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+@utility typo-lll-bold {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 120%;
+}
+
+@utility typo-lll-semibold {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+@utility typo-ll-bold {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 120%;
+}
+
+@utility typo-ll-semibold {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+@utility typo-lg-bold {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 120%;
+}
+
+@utility typo-lg-semibold {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+@utility typo-lg-medium {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 120%;
+}
+
+@utility typo-mmm-semibold {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+@utility typo-mm-semibold {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+@utility typo-md-bold {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 120%;
+}
+
+@utility typo-md-medium {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 120%;
+}
+
+@utility typo-ss-semibold {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 120%;
+}
+
+@utility typo-ss-medium {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 120%;
+}
+
+@utility typo-sm-bold {
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 120%;
+}
+
+@utility typo-sm-medium {
+  font-size: 8px;
+  font-weight: 500;
+  line-height: 120%;
+}
