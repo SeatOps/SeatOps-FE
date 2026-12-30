@@ -24,7 +24,7 @@ const buttonSizes = {
   s: 'h-[32px] typo-md-bold',
   m: 'h-[40px] typo-md-bold',
   l: 'h-[52px] typo-md-bold',
-  xl: 'h-60px typo-lg-bold',
+  xl: 'h-[60px] typo-lg-bold',
   phoneBottom: 'h-[98px] typo-lg-bold',
 } as const;
 
