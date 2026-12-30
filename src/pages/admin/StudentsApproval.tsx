@@ -6,11 +6,11 @@ function StudentsApproval() {
     <div>
       <AdminPageTitle title="미승인 학생 조회">
         <div className="flex gap-[15px]">
-          <Button color="darkGray" variant="adminTitleButton" radius={50}>
-            <p className="typo-ll-bold">이전</p>
+          <Button color="grayFill" variant="m" radius={50} className="w-[164px]">
+            이전
           </Button>
-          <Button color="gray" variant="adminTitleButton" radius={50}>
-            <p className="typo-ll-bold">이전</p>
+          <Button color="grayFill" variant="m" radius={50} className="w-[164px]" disabled>
+            이전
           </Button>
         </div>
       </AdminPageTitle>
