@@ -1,0 +1,18 @@
+{
+  "sidaewon-quality": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/stop.mjs antigravity",
+        "timeout": 15
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/stop.mjs antigravity",
+        "timeout": 120
+      }
+    ]
+  }
+}
