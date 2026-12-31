@@ -1,0 +1,60 @@
+/* 기존 화면이 역할별 글자 스타일 전환을 위해 임시로 작성한 파일입니다. 기존 화면에 디자인 토큰 값이 변경되면 제거할 예정입니다. */
+@theme inline {
+  --color-gray-0: var(--color-gray-00);
+}
+
+@utility typo-lg-semibold {
+  @apply text-l font-semibold leading-default tracking-default;
+}
+
+@utility typo-ll-bold {
+  @apply text-ll font-bold leading-default tracking-default;
+}
+
+@utility typo-ll-semibold {
+  @apply text-ll font-semibold leading-default tracking-default;
+}
+
+@utility typo-lll-bold {
+  @apply text-lll font-bold leading-default tracking-default;
+}
+
+@utility typo-lll-semibold {
+  @apply text-lll font-semibold leading-default tracking-default;
+}
+
+@utility typo-md-bold {
+  @apply text-m font-bold leading-default tracking-default;
+}
+
+@utility typo-md-medium {
+  @apply text-m font-medium leading-default tracking-default;
+}
+
+@utility typo-mm-semibold {
+  @apply text-mm font-semibold leading-default tracking-default;
+}
+
+@utility typo-mmm-semibold {
+  @apply text-mmm font-semibold leading-default tracking-default;
+}
+
+@utility typo-sm-bold {
+  @apply text-s font-bold leading-default tracking-default;
+}
+
+@utility typo-sm-medium {
+  @apply text-s font-medium leading-default tracking-default;
+}
+
+@utility typo-ss-medium {
+  @apply text-ss font-medium leading-default tracking-default;
+}
+
+@utility typo-ss-semibold {
+  @apply text-ss font-semibold leading-default tracking-default;
+}
+
+@utility typo-xl-semibold {
+  @apply text-xl font-semibold leading-default tracking-default;
+}

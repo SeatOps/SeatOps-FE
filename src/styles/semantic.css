@@ -1,0 +1,148 @@
+@theme inline {
+  --color-brand-primary: var(--color-green-80);
+  --color-brand-subtle: var(--color-green-10);
+
+  --color-fg-primary: var(--color-gray-90);
+  --color-fg-secondary: var(--color-gray-80);
+  --color-fg-default: var(--color-gray-60);
+  --color-fg-inverse: var(--color-gray-00);
+
+  --color-surface-panel: var(--color-gray-00);
+  --color-surface-muted: var(--color-gray-10);
+
+  --color-line-subtle: var(--color-gray-10);
+  --color-line-default: var(--color-gray-30);
+  --color-line-strong: var(--color-gray-50);
+
+  --color-status-info: var(--color-blue);
+  --color-status-success: var(--color-blue);
+  --color-status-error: var(--color-red);
+}
+
+/* 상태별 색상은 사용처에서 지정한다. */
+@utility interaction {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-duration: var(--duration-interaction);
+  transition-timing-function: var(--ease-interaction);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
+}
+
+@custom-variant can-hover {
+  @media (hover: hover) {
+    &:enabled:hover {
+      @slot;
+    }
+  }
+}
+
+@custom-variant pressed (&:enabled:active);
+@custom-variant keyboard-focus (&:enabled:focus-visible);
+
+/* 제목 */
+@utility typo-page-title {
+  font-size: var(--text-l);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+
+  @variant desktop {
+    font-size: var(--text-ll);
+  }
+}
+
+@utility typo-section-title {
+  font-size: var(--text-mm);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+
+  @variant desktop {
+    font-size: var(--text-l);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+/* 입력칸 */
+@utility typo-field-label {
+  font-size: var(--text-m);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+}
+
+@utility typo-field-value {
+  font-size: var(--text-m);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+}
+
+@utility typo-field-placeholder {
+  font-size: var(--text-m);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+}
+
+@utility typo-field-option {
+  font-size: var(--text-m);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+}
+
+@utility typo-field-helper {
+  font-size: var(--text-ss);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+}
+
+@utility typo-field-error {
+  font-size: var(--text-ss);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+}
+
+@utility typo-field-success {
+  font-size: var(--text-ss);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+}
+
+/* 링크 및 메뉴 */
+@utility typo-link {
+  font-size: var(--text-ss);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+}
+
+@utility typo-menu {
+  font-size: var(--text-ss);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+
+  @variant desktop {
+    font-size: var(--text-m);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+/* 팝업 문구 */
+@utility typo-modal-message {
+  font-size: var(--text-m);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-default);
+  letter-spacing: var(--tracking-default);
+
+  @variant desktop {
+    font-size: var(--text-l);
+  }
+}
