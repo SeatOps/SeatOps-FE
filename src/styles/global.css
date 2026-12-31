@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Pretendard Variable';
-  src: url('/fonts/PretendardVariable.woff2') format('woff2');
+  src: url('../assets/fonts/PretendardVariable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -10,5 +10,7 @@
   html,
   body {
     font-family: var(--font-sans);
+    line-height: var(--leading-default);
+    letter-spacing: var(--tracking-default);
   }
 }

@@ -1,8 +1,18 @@
 @theme {
-  --font-sans: 'Pretendard Variable', sans-serif;
+  /* ========================================
+* Color
+* ======================================== */
+
+  /* Brand */
+  --color-green-10: #cae8dd;
+  --color-green-50: #9ed0be;
+  --color-green-80: #01aeb0;
+  --color-green-90: #017f81;
+  --color-green-gray: #b0bec5;
 
   /* Gray */
-  --color-gray-0: #ffffff;
+  --color-gray-00: #ffffff;
+  --color-gray-05: #fcfcfc;
   --color-gray-10: #ececec;
   --color-gray-30: #d8d8d8;
   --color-gray-50: #a2a2a2;
@@ -11,121 +21,74 @@
   --color-gray-80: #292929;
   --color-gray-90: #0e0e0e;
 
-  /* Green */
-  --color-green-gray: #b0bec5;
-  --color-green-10: #cae8dd;
-  --color-green-50: #9ed0be;
-  --color-green-80: #01aeb0;
+  /* Status */
+  --color-blue: #0b6fe0;
+  --color-red: #e00000;
 
-  /* Primary Colors */
-  --color-blue: #2c8cff;
-  --color-red: #ff0000;
-}
+  /* ========================================
+* Typography
+* ======================================== */
 
-@utility typo-xl-semibold {
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 120%;
-}
+  /* Font Family */
+  --font-sans: 'Pretendard Variable', sans-serif;
 
-@utility typo-llll-bold {
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 120%;
-}
+  /* Font Size */
+  --text-s: 8px;
+  --text-ss: 11px;
+  --text-m: 14px;
+  --text-mm: 16px;
+  --text-mmm: 18px;
+  --text-l: 20px;
+  --text-ll: 24px;
+  --text-lll: 28px;
+  --text-llll: 36px;
+  --text-xl: 40px;
+  --text-xl--line-height: var(--leading-default);
 
-@utility typo-llll-semibold {
-  font-size: 36px;
-  font-weight: 600;
-  line-height: 120%;
-}
+  /* Font Weight */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
 
-@utility typo-lll-bold {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 120%;
-}
+  /* Line Height */
+  --leading-default: 1.2;
 
-@utility typo-lll-semibold {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 120%;
-}
+  /* Letter Spacing */
+  --tracking-default: 0;
 
-@utility typo-ll-bold {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 120%;
-}
+  /* ========================================
+* Radius
+* ======================================== */
 
-@utility typo-ll-semibold {
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 120%;
-}
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 5px;
+  --radius-md: 10px;
+  --radius-lg: 20px;
+  --radius-xl: 30px;
+  --radius-2xl: 50px;
+  --radius-full: 9999px;
 
-@utility typo-lg-bold {
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 120%;
-}
+  /* ========================================
+* Shadow
+* ======================================== */
 
-@utility typo-lg-semibold {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 120%;
-}
+  --shadow-default: 0 0 10px rgb(0 0 0 / 10%);
+  --shadow-blue: 0 0 5px rgb(44 143 255 / 50%);
+  --shadow-red: 0 0 5px rgb(224 0 0 / 50%);
+  --shadow-green: 0 0 5px rgb(1 174 176 / 50%);
 
-@utility typo-lg-medium {
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 120%;
-}
+  /* Interaction */
+  --duration-interaction: 150ms;
+  --ease-interaction: ease-out;
 
-@utility typo-mmm-semibold {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 120%;
-}
+  /* ========================================
+* Breakpoint
+* ======================================== */
 
-@utility typo-mm-semibold {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 120%;
-}
-
-@utility typo-md-bold {
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 120%;
-}
-
-@utility typo-md-medium {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 120%;
-}
-
-@utility typo-ss-semibold {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 120%;
-}
-
-@utility typo-ss-medium {
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 120%;
-}
-
-@utility typo-sm-bold {
-  font-size: 8px;
-  font-weight: 700;
-  line-height: 120%;
-}
-
-@utility typo-sm-medium {
-  font-size: 8px;
-  font-weight: 500;
-  line-height: 120%;
+  /* Mobile: 393px 기준, 기본 스타일 */
+  /* Tablet: 디자인 확정 후 추가 예정 */
+  --breakpoint-desktop: 90rem; /* 1440px */
+  --breakpoint-wide: 120rem; /* 1920px */
 }
