@@ -36,8 +36,8 @@ function LoginForm() {
       </div>
 
       <div className="w-[275px]">
-        <Button type="submit" color="whiteMint" variant="userInfo" radius={10}>
-          <span className="typo-md-bold">로그인</span>
+        <Button type="submit" color="primary" variant="l" radius={10}>
+          로그인
         </Button>
       </div>
     </form>

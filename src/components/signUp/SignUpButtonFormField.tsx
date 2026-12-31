@@ -52,7 +52,7 @@ function SignUpButtonFormField({
           error={error}
           isDirty={isDirty}
         />
-        <Button type="button" color="darkGray" variant="checkAvailability" radius={10}>
+        <Button type="button" color="secondary" variant="l" radius={5} className="w-[144px]">
           중복확인
         </Button>
       </div>

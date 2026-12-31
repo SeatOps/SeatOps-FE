@@ -22,7 +22,7 @@ function AdminReservationTable() {
         <AdminTableSquare size="20%">학부모 전화번호</AdminTableSquare>
         <AdminTableSquare size="20%">예약일시</AdminTableSquare>
         <AdminTableSquare size="25%">
-          <Button color="darkGray" variant="adminButton" radius={10}>
+          <Button color="grayFill" variant="s" radius={10}>
             신청하기
           </Button>
         </AdminTableSquare>
