@@ -59,26 +59,42 @@ function runTool(root, stage, bin, args) {
 
   if (result.status === 0) return null;
 
-  const output = [result.error?.message, result.stdout, result.stderr].filter(Boolean).join('\n');
-  return { stage, details: output.trim().slice(-4000) || `Process ended with ${result.signal}.` };
+  const output =
+    [result.error?.message, result.stdout, result.stderr].filter(Boolean).join('\n').trim() ||
+    `Process ended with ${result.signal}.`;
+  return {
+    stage,
+    details: output.slice(-4000),
+    outputHash: createHash('sha256').update(output).digest('hex'),
+  };
 }
 
-export function runQualityGate(root, files, baselineDesignClasses) {
-  if (files.length === 0) return null;
-
-  const formatting = runTool(root, 'Prettier', 'prettier/bin/prettier.cjs', ['--write', ...files]);
-  if (formatting) return formatting;
-
-  const typeScriptFiles = files.filter((file) => /\.tsx?$/.test(file));
-  if (typeScriptFiles.length === 0) return null;
-
-  const lint = runTool(root, 'ESLint', 'eslint/bin/eslint.js', typeScriptFiles);
-  if (lint) return lint;
-
-  const designErrors = designTokenErrors(root, typeScriptFiles, baselineDesignClasses);
-  if (designErrors.length > 0) {
-    return { stage: 'Design tokens', details: designErrors.slice(0, 20).join('\n') };
+export function runQualityGate(root, files, baselineDesignClasses, deletedTypeScript) {
+  const failures = [];
+  if (files.length > 0) {
+    const formatting = runTool(root, 'Prettier', 'prettier/bin/prettier.cjs', [
+      '--check',
+      ...files,
+    ]);
+    if (formatting) failures.push(formatting);
   }
 
-  return runTool(root, 'TypeScript', 'typescript/bin/tsc', ['-b', '--noEmit']);
+  const typeScriptFiles = files.filter((file) => /\.tsx?$/.test(file));
+
+  if (typeScriptFiles.length > 0) {
+    const lint = runTool(root, 'ESLint', 'eslint/bin/eslint.js', typeScriptFiles);
+    if (lint) failures.push(lint);
+
+    const designErrors = designTokenErrors(root, typeScriptFiles, baselineDesignClasses);
+    if (designErrors.length > 0) {
+      failures.push({ stage: 'Design tokens', details: designErrors.slice(0, 20).join('\n') });
+    }
+  }
+
+  if (typeScriptFiles.length > 0 || deletedTypeScript) {
+    const typeScript = runTool(root, 'TypeScript', 'typescript/bin/tsc', ['-b', '--noEmit']);
+    if (typeScript) failures.push(typeScript);
+  }
+
+  return failures;
 }

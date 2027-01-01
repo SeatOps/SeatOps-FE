@@ -19,7 +19,7 @@ const project = fileURLToPath(new URL('../../', import.meta.url));
 const hook = fileURLToPath(new URL('stop.mjs', import.meta.url));
 const antigravityConfig = JSON.parse(readFileSync(join(project, '.agents/hooks.json'), 'utf8'));
 
-test('Stop hooks run the shared checks and stop requesting retries after the limit', (context) => {
+test('Stop hooks run the shared checks and stop requesting retries after the limit', async (context) => {
   const root = mkdtempSync(join(tmpdir(), 'sidaewon-stop-test-'));
   context.after(() => rmSync(root, { recursive: true, force: true }));
   execFileSync('git', ['init', '--quiet', root]);
@@ -65,6 +65,14 @@ test('Stop hooks run the shared checks and stop requesting retries after the lim
   }
 
   const fixture = join(root, 'src', 'Stop hook fixture.tsx');
+  function formatFixture() {
+    execFileSync(
+      process.execPath,
+      [join(root, 'node_modules', 'prettier', 'bin', 'prettier.cjs'), '--write', '--', fixture],
+      { cwd: root },
+    );
+  }
+
   const original = 'export function StopFixture(){return <div className="text-[15px]"/>}\n';
   writeFileSync(fixture, original);
   execFileSync('git', ['-C', root, 'add', '--', 'src/Stop hook fixture.tsx']);
@@ -80,10 +88,21 @@ test('Stop hooks run the shared checks and stop requesting retries after the lim
   assert.deepEqual(invoke('codex', codexStart), {});
   assert.deepEqual(invoke('antigravity', antigravityStart), {});
   const css = join(root, 'src', 'new.css');
-  writeFileSync(css, '.test{color:red}');
+  const userEdit = '.test{color:red}';
+  writeFileSync(css, userEdit);
+  const codexFormat = invoke('codex', codex);
+  assert.equal(codexFormat.decision, 'block');
+  assert.match(codexFormat.reason, /Prettier failed.*src\/new\.css/s);
+  assert.match(codexFormat.reason, /only on individual paths you directly edited/);
+  const antigravityFormat = invoke('antigravity', antigravity);
+  assert.equal(antigravityFormat.decision, 'continue');
+  assert.match(antigravityFormat.reason, /Prettier failed.*src\/new\.css/s);
+  assert.equal(readFileSync(css, 'utf8'), userEdit);
+  assert.equal(readFileSync(fixture, 'utf8'), original);
+
+  writeFileSync(css, '.test {\n  color: red;\n}\n');
   assert.deepEqual(invoke('codex', codex), {});
   assert.deepEqual(invoke('antigravity', antigravity), {});
-  assert.match(readFileSync(css, 'utf8'), /color: red;/);
   assert.equal(readFileSync(fixture, 'utf8'), original);
 
   assert.deepEqual(invoke('codex', codexStart), {});
@@ -100,6 +119,7 @@ test('Stop hooks run the shared checks and stop requesting retries after the lim
   assert.deepEqual(invoke('antigravity', { ...antigravityStart, invocationNum: 1 }), {});
   assert.match(readFileSync(fixture, 'utf8'), /StopFixture\(\)\{/);
 
+  formatFixture();
   const first = invoke('codex', codex);
   assert.equal(first.decision, 'block');
   assert.match(first.reason, /Design tokens failed.*Retry 1\/3/s);
@@ -130,8 +150,88 @@ test('Stop hooks run the shared checks and stop requesting retries after the lim
     fixture,
     original.replace('text-[15px]', 'text-[15px] typo-md-bold shadow-default'),
   );
+  formatFixture();
   assert.deepEqual(invoke('antigravity', { ...antigravity, executionNum: 1 }), {});
   assert.deepEqual(invoke('codex', codex), {});
+
+  await context.test(
+    'a TypeScript deletion triggers type checking even when other checks fail',
+    () => {
+      const dependency = join(root, 'src', 'dependency.tsx');
+      const dependencySource = 'export const value = 1;\n';
+      writeFileSync(dependency, dependencySource);
+      execFileSync('git', ['-C', root, 'add', '--', 'src/dependency.tsx']);
+      writeFileSync(join(root, 'src', 'consumer.ts'), 'export {value} from "./dependency";\n');
+
+      assert.deepEqual(invoke('codex', codexStart), {});
+      assert.deepEqual(invoke('antigravity', antigravityStart), {});
+      rmSync(dependency);
+
+      const codexResult = invoke('codex', codex);
+      assert.equal(codexResult.decision, 'block');
+      assert.match(codexResult.reason, /TypeScript failed.*consumer\.ts.*TS2307.*\.\/dependency/s);
+      const antigravityResult = invoke('antigravity', antigravity);
+      assert.equal(antigravityResult.decision, 'continue');
+      assert.match(
+        antigravityResult.reason,
+        /TypeScript failed.*consumer\.ts.*TS2307.*\.\/dependency/s,
+      );
+
+      const brokenCss = join(root, 'src', 'unformatted.css');
+      const unformattedCss = '.test{color:red}';
+      writeFileSync(brokenCss, unformattedCss);
+      const brokenComponent = join(root, 'src', 'BrokenFixture.tsx');
+      writeFileSync(
+        brokenComponent,
+        'export function BrokenFixture(value: any) {\n  return <div className="bg-[#123456]">{value}</div>;\n}\n',
+      );
+
+      for (const [client, input, decision] of [
+        ['codex', codex, 'block'],
+        ['antigravity', antigravity, 'continue'],
+      ]) {
+        const result = invoke(client, input);
+        assert.equal(result.decision, decision);
+        assert.match(result.reason, /Prettier failed.*src\/unformatted\.css/s);
+        assert.match(result.reason, /ESLint failed.*no-explicit-any/s);
+        assert.match(result.reason, /Design tokens failed.*bg-\[#123456\]/s);
+        assert.match(result.reason, /TypeScript failed.*consumer\.ts.*TS2307.*\.\/dependency/s);
+      }
+      assert.equal(readFileSync(brokenCss, 'utf8'), unformattedCss);
+
+      rmSync(brokenCss);
+      rmSync(brokenComponent);
+      writeFileSync(dependency, dependencySource);
+      assert.deepEqual(invoke('codex', codex), {});
+      assert.deepEqual(invoke('antigravity', antigravity), {});
+    },
+  );
+
+  await context.test('an unchanged TypeScript failure stops retries and writes a report', () => {
+    writeFileSync(join(root, 'src', 'existing-error.ts'), 'export const count: number = "old";\n');
+    assert.deepEqual(invoke('codex', codexStart), {});
+    assert.deepEqual(invoke('antigravity', antigravityStart), {});
+    const edited = join(root, 'src', 'edited.ts');
+    writeFileSync(edited, 'export const value = 1;\n');
+
+    const firstFailure = invoke('codex', codex);
+    assert.match(firstFailure.reason, /TypeScript failed.*existing-error\.ts.*TS2322.*Retry 1\/3/s);
+    assert.match(invoke('antigravity', antigravity).reason, /TypeScript failed.*Retry 1\/3/s);
+
+    writeFileSync(edited, 'export const value = 2;\n');
+    assert.match(invoke('codex', continuation).reason, /TypeScript failed.*Retry 2\/3/s);
+
+    const stopped = invoke('codex', continuation);
+    assert.equal(stopped.decision, undefined);
+    assert.match(stopped.systemMessage, /stopped retrying after an unchanged TypeScript failure/);
+    const report = stopped.systemMessage.split('Report: ')[1];
+    context.after(() => rmSync(report, { force: true }));
+    assert.match(readFileSync(report, 'utf8'), /TypeScript failed.*existing-error\.ts.*TS2322/s);
+    assert.deepEqual(invoke('codex', continuation), {});
+
+    assert.match(invoke('antigravity', antigravity).reason, /TypeScript failed.*Retry 2\/3/s);
+    assert.deepEqual(invoke('antigravity', antigravity), {});
+  });
 });
 
 test('only excess occurrences are reported and exceptions still apply', (context) => {

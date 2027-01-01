@@ -57,30 +57,58 @@ function runHook(client, input) {
   const files = Object.entries(fileHashes)
     .filter(([file, hash]) => state.fileHashes[file] !== hash)
     .map(([file]) => file);
-  const failure = runQualityGate(root, files, state.designClasses);
+  const deletedTypeScript = Object.keys(state.fileHashes).some(
+    (file) => /\.tsx?$/.test(file) && !Object.hasOwn(fileHashes, file),
+  );
+  const failures = runQualityGate(root, files, state.designClasses, deletedTypeScript);
 
-  if (!failure) {
+  if (failures.length === 0) {
     rmSync(statePath, { force: true });
     return {};
   }
 
   const retries = state.retries;
-  const summary = `AI Stop Hook · ${failure.stage} failed.\n${failure.details}`;
+  const summary = failures
+    .map(({ stage, details }) => `AI Stop Hook · ${stage} failed.\n${details}`)
+    .join('\n\n');
+  const [firstFailure] = failures;
+  let typeScriptFailure = null;
+  if (failures.length === 1 && firstFailure.stage === 'TypeScript') {
+    const sourceHashes = Object.keys(fileHashes)
+      .sort()
+      .map((file) => [file, fileHashes[file]]);
+    typeScriptFailure = createHash('sha256')
+      .update(JSON.stringify([sourceHashes, firstFailure.outputHash]))
+      .digest('hex');
+  }
+  const repeatedTypeScriptFailure =
+    typeScriptFailure !== null && typeScriptFailure === state.typeScriptFailure;
 
-  if (retries >= maxRetries) {
+  if (repeatedTypeScriptFailure || retries >= maxRetries) {
     const reportPath = join(stateDirectory, `${sessionKey}.log`);
     writeFileSync(reportPath, `${summary}\n`, { mode: 0o600 });
     rmSync(statePath, { force: true });
-    const message = `AI Stop Hook reached its retry limit. Report: ${reportPath}`;
+    const reason = repeatedTypeScriptFailure
+      ? 'stopped retrying after an unchanged TypeScript failure.'
+      : 'reached its retry limit.';
+    const message = `AI Stop Hook ${reason} Report: ${reportPath}`;
     if (isCodex) return { systemMessage: message };
     console.error(message);
     return {};
   }
 
-  writeFileSync(statePath, JSON.stringify({ ...state, retries: retries + 1 }), { mode: 0o600 });
+  writeFileSync(statePath, JSON.stringify({ ...state, retries: retries + 1, typeScriptFailure }), {
+    mode: 0o600,
+  });
+  const guidance = ['Fix issues within the current task scope. Leave unrelated changes in place.'];
+  if (failures.some(({ stage }) => stage === 'Prettier')) {
+    guidance.push(
+      'Run Prettier --write only on individual paths you directly edited in this task. Report formatting issues in other files without modifying them.',
+    );
+  }
   return {
     decision: isCodex ? 'block' : 'continue',
-    reason: `${summary}\nRetry ${retries + 1}/${maxRetries}. Fix issues within the current task scope. Leave unrelated changes in place.`,
+    reason: `${summary}\nRetry ${retries + 1}/${maxRetries}. ${guidance.join(' ')}`,
   };
 }
 
