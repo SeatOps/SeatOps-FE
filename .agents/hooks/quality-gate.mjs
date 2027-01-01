@@ -49,6 +49,14 @@ export function sourceSnapshot(root, captureDesignClasses = false) {
   return { fileHashes, designClasses };
 }
 
+function checkFailure(stage, output, details = output.slice(-4000)) {
+  return {
+    stage,
+    details,
+    outputHash: createHash('sha256').update(output).digest('hex'),
+  };
+}
+
 function runTool(root, stage, bin, args) {
   const result = spawnSync(process.execPath, [join(root, 'node_modules', bin), ...args], {
     cwd: root,
@@ -62,11 +70,7 @@ function runTool(root, stage, bin, args) {
   const output =
     [result.error?.message, result.stdout, result.stderr].filter(Boolean).join('\n').trim() ||
     `Process ended with ${result.signal}.`;
-  return {
-    stage,
-    details: output.slice(-4000),
-    outputHash: createHash('sha256').update(output).digest('hex'),
-  };
+  return checkFailure(stage, output);
 }
 
 export function runQualityGate(root, files, baselineDesignClasses, deletedTypeScript) {
@@ -87,7 +91,13 @@ export function runQualityGate(root, files, baselineDesignClasses, deletedTypeSc
 
     const designErrors = designTokenErrors(root, typeScriptFiles, baselineDesignClasses);
     if (designErrors.length > 0) {
-      failures.push({ stage: 'Design tokens', details: designErrors.slice(0, 20).join('\n') });
+      failures.push(
+        checkFailure(
+          'Design tokens',
+          designErrors.join('\n'),
+          designErrors.slice(0, 20).join('\n'),
+        ),
+      );
     }
   }
 

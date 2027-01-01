@@ -71,25 +71,21 @@ function runHook(client, input) {
   const summary = failures
     .map(({ stage, details }) => `AI Stop Hook · ${stage} failed.\n${details}`)
     .join('\n\n');
-  const [firstFailure] = failures;
-  let typeScriptFailure = null;
-  if (failures.length === 1 && firstFailure.stage === 'TypeScript') {
-    const sourceHashes = Object.keys(fileHashes)
-      .sort()
-      .map((file) => [file, fileHashes[file]]);
-    typeScriptFailure = createHash('sha256')
-      .update(JSON.stringify([sourceHashes, firstFailure.outputHash]))
-      .digest('hex');
-  }
-  const repeatedTypeScriptFailure =
-    typeScriptFailure !== null && typeScriptFailure === state.typeScriptFailure;
+  const sourceHashes = Object.keys(fileHashes)
+    .sort()
+    .map((file) => [file, fileHashes[file]]);
+  const checkResults = failures.map(({ stage, outputHash }) => [stage, outputHash]);
+  const failureHash = createHash('sha256')
+    .update(JSON.stringify([sourceHashes, checkResults]))
+    .digest('hex');
+  const repeatedFailure = failureHash === state.failureHash;
 
-  if (repeatedTypeScriptFailure || retries >= maxRetries) {
+  if (repeatedFailure || retries >= maxRetries) {
     const reportPath = join(stateDirectory, `${sessionKey}.log`);
     writeFileSync(reportPath, `${summary}\n`, { mode: 0o600 });
     rmSync(statePath, { force: true });
-    const reason = repeatedTypeScriptFailure
-      ? 'stopped retrying after an unchanged TypeScript failure.'
+    const reason = repeatedFailure
+      ? 'stopped retrying after unchanged check failures.'
       : 'reached its retry limit.';
     const message = `AI Stop Hook ${reason} Report: ${reportPath}`;
     if (isCodex) return { systemMessage: message };
@@ -97,7 +93,7 @@ function runHook(client, input) {
     return {};
   }
 
-  writeFileSync(statePath, JSON.stringify({ ...state, retries: retries + 1, typeScriptFailure }), {
+  writeFileSync(statePath, JSON.stringify({ ...state, retries: retries + 1, failureHash }), {
     mode: 0o600,
   });
   const guidance = ['Fix issues within the current task scope. Leave unrelated changes in place.'];

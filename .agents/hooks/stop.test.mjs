@@ -92,12 +92,22 @@ test('Stop hooks run the shared checks and stop requesting retries after the lim
   writeFileSync(css, userEdit);
   const codexFormat = invoke('codex', codex);
   assert.equal(codexFormat.decision, 'block');
-  assert.match(codexFormat.reason, /Prettier failed.*src\/new\.css/s);
+  assert.match(codexFormat.reason, /Prettier failed.*src\/new\.css.*Retry 1\/3/s);
   assert.match(codexFormat.reason, /only on individual paths you directly edited/);
   const antigravityFormat = invoke('antigravity', antigravity);
   assert.equal(antigravityFormat.decision, 'continue');
-  assert.match(antigravityFormat.reason, /Prettier failed.*src\/new\.css/s);
-  assert.equal(readFileSync(css, 'utf8'), userEdit);
+  assert.match(antigravityFormat.reason, /Prettier failed.*src\/new\.css.*Retry 1\/3/s);
+
+  await context.test('an unchanged Prettier error in a user edit stops retries', () => {
+    const stopped = invoke('codex', codex);
+    assert.equal(stopped.decision, undefined);
+    assert.match(stopped.systemMessage, /stopped retrying after unchanged check failures/);
+    const report = stopped.systemMessage.split('Report: ')[1];
+    context.after(() => rmSync(report, { force: true }));
+    assert.match(readFileSync(report, 'utf8'), /Prettier failed.*src\/new\.css/s);
+    assert.deepEqual(invoke('antigravity', antigravity), {});
+    assert.equal(readFileSync(css, 'utf8'), userEdit);
+  });
   assert.equal(readFileSync(fixture, 'utf8'), original);
 
   writeFileSync(css, '.test {\n  color: red;\n}\n');
@@ -138,10 +148,14 @@ test('Stop hooks run the shared checks and stop requesting retries after the lim
   assert.deepEqual(invoke('codex', codexStart), {});
 
   const continuation = { ...codex, stop_hook_active: true };
+  writeFileSync(css, '.test {\n  color: blue;\n}\n');
   assert.match(invoke('codex', continuation).reason, /Retry 2\/3/);
+  writeFileSync(css, '.test {\n  color: green;\n}\n');
   assert.match(invoke('codex', continuation).reason, /Retry 3\/3/);
+  writeFileSync(css, '.test {\n  color: purple;\n}\n');
   const exhausted = invoke('codex', continuation);
   assert.equal(exhausted.decision, undefined);
+  assert.match(exhausted.systemMessage, /reached its retry limit/);
   const report = exhausted.systemMessage.split('Report: ')[1];
   context.after(() => rmSync(report, { force: true }));
   assert.match(readFileSync(report, 'utf8'), /Design tokens failed/);
@@ -223,7 +237,7 @@ test('Stop hooks run the shared checks and stop requesting retries after the lim
 
     const stopped = invoke('codex', continuation);
     assert.equal(stopped.decision, undefined);
-    assert.match(stopped.systemMessage, /stopped retrying after an unchanged TypeScript failure/);
+    assert.match(stopped.systemMessage, /stopped retrying after unchanged check failures/);
     const report = stopped.systemMessage.split('Report: ')[1];
     context.after(() => rmSync(report, { force: true }));
     assert.match(readFileSync(report, 'utf8'), /TypeScript failed.*existing-error\.ts.*TS2322/s);
