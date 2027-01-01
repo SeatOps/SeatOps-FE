@@ -1,63 +1,83 @@
-import { useState } from 'react';
-import type { UseFormRegisterReturn } from 'react-hook-form';
-import eyeIcon from '../../../assets/eye.svg';
-import eyeOffIcon from '../../../assets/eye-off.svg';
+import type { ComponentProps, ReactNode } from 'react';
+import { useFormFieldContext, type FormFieldStatus } from './FormField/FormFieldContext';
 
-interface InputProps {
-  id: string;
-  placeholder: string;
-  warning?: string;
-  showPasswordToggle?: boolean;
-  readOnly?: boolean;
-  registration: UseFormRegisterReturn;
-  error?: string;
-  isDirty: boolean;
+const sizeStyles = {
+  m: 'h-[40px] px-[12px]',
+  l: 'h-[52px] px-[16px]',
+  xl: 'h-[60px] px-[16px]',
+} as const;
+
+const statusStyles: Record<FormFieldStatus, string> = {
+  default: 'border-line-strong',
+  success: 'border-status-success',
+  error: 'border-status-error',
+};
+
+export interface InputProps extends Omit<ComponentProps<'input'>, 'size'> {
+  size?: keyof typeof sizeStyles;
+  status?: FormFieldStatus;
+  leftElement?: ReactNode;
+  rightElement?: ReactNode;
 }
 
-function Input({
+export default function Input({
   id,
-  placeholder,
-  warning,
-  showPasswordToggle = false,
-  readOnly = false,
-  registration,
-  error,
-  isDirty,
+  size = 'l',
+  status,
+  leftElement,
+  rightElement,
+  disabled,
+  readOnly,
+  className = '',
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
+  ...inputProps
 }: InputProps) {
-  const [isVisible, setIsVisible] = useState(false);
-  const message = error ?? warning;
+  const field = useFormFieldContext();
+  const inputStatus = field?.status ?? status ?? 'default';
+  const isInvalid = ariaInvalid ?? (inputStatus === 'error' ? true : undefined);
+  const descriptionIds = `${ariaDescribedBy ?? ''} ${field?.messageId ?? ''}`.trim() || undefined;
+  const isInactive = disabled || readOnly;
+
+  const wrapperClassName = `
+    interaction flex w-full min-w-0 items-center gap-2 rounded-sm border
+    ${sizeStyles[size]}
+    ${field?.layout === 'horizontal' ? 'desktop:col-span-3' : ''}
+    ${
+      isInactive
+        ? 'border-line-strong bg-surface-muted text-fg-default'
+        : `bg-surface-panel text-fg-secondary ${statusStyles[inputStatus]}`
+    }
+    ${!isInactive && inputStatus === 'default' ? 'can-hover:border-fg-default' : ''}
+    ${
+      disabled
+        ? 'cursor-not-allowed'
+        : 'focus-within:border-fg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-fg-secondary'
+    }
+  `;
+
+  const inputClassName = `
+    h-full min-w-0 flex-1 bg-transparent text-inherit outline-none
+    typo-field-value placeholder:typo-field-placeholder
+    placeholder:text-gray-30 disabled:cursor-not-allowed
+    ${className}
+  `;
+
   return (
-    <div
-      className={`flex w-full md:h-[66px] h-[53px] items-center justify-between rounded-[5px] border px-[20px] ${readOnly ? 'bg-gray-10' : 'bg-gray-0'} ${error ? 'border-red' : isDirty ? 'border-blue' : 'border-gray-50'}`}
-    >
+    <div className={wrapperClassName}>
+      {leftElement != null && <span className="flex shrink-0 items-center">{leftElement}</span>}
+
       <input
-        {...registration}
-        id={id}
+        {...inputProps}
+        id={field?.id ?? id}
+        disabled={disabled}
         readOnly={readOnly}
-        type={showPasswordToggle && !isVisible ? 'password' : 'text'}
-        placeholder={placeholder}
-        aria-invalid={Boolean(error)}
-        aria-describedby={message ? `${id}-message` : undefined}
-        className="min-w-0 flex-1 bg-transparent typo-md-medium text-gray-80 outline-none placeholder:text-gray-30"
+        aria-invalid={isInvalid}
+        aria-describedby={descriptionIds}
+        className={inputClassName}
       />
 
-      {showPasswordToggle && (
-        <button
-          type="button"
-          onClick={() => setIsVisible((current) => !current)}
-          aria-label={isVisible ? '비밀번호 숨기기' : '비밀번호 보기'}
-          aria-pressed={isVisible}
-          className="ml-2 flex h-[15px] w-[22px] shrink-0 items-center justify-center"
-        >
-          <img
-            src={isVisible ? eyeOffIcon : eyeIcon}
-            alt="passwordVisibilityIcon"
-            aria-hidden="true"
-          />
-        </button>
-      )}
+      {rightElement != null && <span className="flex shrink-0 items-center">{rightElement}</span>}
     </div>
   );
 }
-
-export default Input;
