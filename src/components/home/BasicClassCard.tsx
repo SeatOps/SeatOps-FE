@@ -16,7 +16,7 @@ function BasicClassCard() {
         <ClassCardP variant="period" text="예약기간 : 2025-09-25 18:00 ~ 2025-10-01 18:00" />
       </ClassCardContent>
       <ClassCardButtons>
-        <Button color="primary" variant="m" radius={50}>
+        <Button color="primary" variant="largeRound" radius={50} className="w-full border-2">
           신청하기
         </Button>
       </ClassCardButtons>
