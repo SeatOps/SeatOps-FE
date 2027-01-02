@@ -1,14 +1,18 @@
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { sampleSchema, type SampleFormValues } from '../../lib/shcemas/sample';
-import MyInfoFormField from './MyInfoFormField';
+import FormField from '../common/Form/FormField/FormField';
+import FormFieldLabel from '../common/Form/FormField/FormFieldLabel';
+import FormFieldMessage from '../common/Form/FormField/FormFieldMessage';
+import Input from '../common/Form/Input';
+import PasswordInput from '../common/Form/PasswordInput';
 
 function MyInfoForm() {
   // 샘플용스키마 사용
   const {
     register,
     handleSubmit,
-    formState: { errors, dirtyFields },
+    formState: { errors },
   } = useForm<SampleFormValues>({
     defaultValues: { email: '', password: '' },
     resolver: zodResolver(sampleSchema),
@@ -19,25 +23,27 @@ function MyInfoForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <MyInfoFormField
-        id="email"
-        label="이메일"
-        placeholder="이메일 입력"
-        warning="이메일 주소를 입력해 주세요."
-        register={register}
-        errors={errors}
-        dirtyFields={dirtyFields}
-      />
-      <MyInfoFormField
-        id="password"
-        label="비밀번호"
-        placeholder="비밀번호 입력"
-        warning="비밀번호는 10자 이상이어야 합니다."
-        showPasswordToggle
-        register={register}
-        errors={errors}
-        dirtyFields={dirtyFields}
-      />
+      <FormField
+        id="my-info-email"
+        layout="horizontal"
+        status={errors.email ? 'error' : 'default'}
+        message={errors.email?.message ?? '이메일 주소를 입력해 주세요.'}
+      >
+        <FormFieldLabel>이메일</FormFieldLabel>
+        <Input type="email" placeholder="이메일 입력" autoComplete="email" {...register('email')} />
+        <FormFieldMessage />
+      </FormField>
+
+      <FormField
+        id="my-info-password"
+        layout="horizontal"
+        status={errors.password ? 'error' : 'default'}
+        message={errors.password?.message ?? '비밀번호는 10자 이상이어야 합니다.'}
+      >
+        <FormFieldLabel>비밀번호</FormFieldLabel>
+        <PasswordInput placeholder="비밀번호 입력" {...register('password')} />
+        <FormFieldMessage />
+      </FormField>
     </form>
   );
 }
