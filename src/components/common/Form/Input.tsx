@@ -48,7 +48,7 @@ export default function Input({
         ? 'border-line-strong bg-surface-muted text-fg-default'
         : `bg-surface-panel text-fg-secondary ${statusStyles[inputStatus]}`
     }
-    ${!isInactive && inputStatus === 'default' ? 'can-hover:border-fg-default' : ''}
+    ${!isInactive && inputStatus === 'default' ? 'hover:border-fg-default' : ''}
     ${
       disabled
         ? 'cursor-not-allowed'
